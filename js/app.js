@@ -14,12 +14,12 @@
   };
 
   var DEFAULT_ENTRIES = [
-    { name: "Pizza",  color: "#FF6B6B" },
-    { name: "Sushi",  color: "#4ECDC4" },
-    { name: "Tacos",  color: "#FFE66D" },
-    { name: "Burger", color: "#A78BFA" },
-    { name: "Pasta",  color: "#38BDF8" },
-    { name: "Salad",  color: "#F472B6" }
+    { name: "Seatech",  color: "#FF6B6B" },
+    { name: "Seatech",  color: "#4ECDC4" },
+    { name: "Seatech",  color: "#FFE66D" },
+    { name: "Seatech", color: "#A78BFA" },
+    { name: "Seatech",  color: "#38BDF8" },
+    { name: "Seatech",  color: "#F472B6" }
   ];
 
   var POWER_LEVELS = [
