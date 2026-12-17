@@ -13,7 +13,7 @@ A complete, modern, responsive, offline-capable **Spin the Wheel** application b
 - **Winner modal** with confetti, the winning entry name, Spin Again, Close, and a **Remove winner from wheel** action (the spin stays in history).
 - **Entry management**: a multiline text field where each line is one entry — add or delete entries by editing lines. Also shuffle the list order, clear all, change individual colors (swatch row), randomize colors, and restore defaults. At least two entries are required to spin.
 - **Spin history** with winner, timestamp, strength, and rotations; newest first; clearable; saved locally.
-- **Settings**: sound effects toggle (synthesized Web Audio, no audio files), configurable charge duration (1–6 s), fullscreen mode, and Reset Wheel. Header **Show/Hide Entries** and **Show/Hide Controls** buttons reveal or hide the Wheel Entries and the Manual Position/Settings panels; those choices are saved.
+- **Settings**: sound effects toggle (synthesized Web Audio, no audio files) with an energetic rising whoosh and accelerating pulse while spinning, configurable charge duration (1–6 s), fullscreen mode, and Reset Wheel. Header **Show/Hide Entries** and **Show/Hide Controls** buttons reveal or hide the Wheel Entries and the Manual Position/Settings panels; those choices are saved.
 - **Persistence**: entries, settings, and history stored in `localStorage`.
 - **High-DPI and resize aware** canvas rendering via `ResizeObserver` and `devicePixelRatio`.
 - Responsive desktop/mobile layout: Wheel Entries beside the wheel, with Manual Position and Settings directly below; touch-friendly controls throughout.

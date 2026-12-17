@@ -40,6 +40,216 @@
     return DEFAULT_ENTRIES.map(function (e) { return { name: e.name, color: e.color }; });
   }
 
+
+  /* ============================================================
+    CASINO ROULETTE SOUND ENGINE
+    Synthesized metallic clicks and impacts (oscillators only).
+    ============================================================ */
+
+  /* Metallic roulette ball / wheel tick */
+  function rouletteClick(ctx, out, time, intensity) {
+    intensity = Math.max(0.01, intensity);
+
+    // High-pitched metallic resonance
+    var metal = ctx.createOscillator();
+    var metalGain = ctx.createGain();
+
+    metal.type = "sine";
+    metal.frequency.setValueAtTime(
+      2200 + Math.random() * 900,
+      time
+    );
+
+    metalGain.gain.setValueAtTime(0.0001, time);
+    metalGain.gain.exponentialRampToValueAtTime(
+      intensity * 0.16,
+      time + 0.001
+    );
+    metalGain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      time + 0.065
+    );
+
+    metal.connect(metalGain);
+    metalGain.connect(out);
+
+    metal.start(time);
+    metal.stop(time + 0.07);
+
+    // Lower mechanical contact sound
+    var body = ctx.createOscillator();
+    var bodyGain = ctx.createGain();
+
+    body.type = "triangle";
+    body.frequency.setValueAtTime(
+      650 + Math.random() * 250,
+      time
+    );
+
+    bodyGain.gain.setValueAtTime(0.0001, time);
+    bodyGain.gain.exponentialRampToValueAtTime(
+      intensity * 0.10,
+      time + 0.002
+    );
+    bodyGain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      time + 0.045
+    );
+
+    body.connect(bodyGain);
+    bodyGain.connect(out);
+
+    body.start(time);
+    body.stop(time + 0.05);
+  }
+
+
+  /* Deep metallic roulette stop impact */
+  function rouletteStopImpact(ctx, out, time) {
+    // Deep mechanical clunk
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(180, time);
+    osc.frequency.exponentialRampToValueAtTime(
+      42,
+      time + 0.22
+    );
+
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(
+      0.55,
+      time + 0.008
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      time + 0.35
+    );
+
+    osc.connect(gain);
+    gain.connect(out);
+
+    osc.start(time);
+    osc.stop(time + 0.36);
+
+    // Final metallic clack
+    rouletteClick(ctx, out, time + 0.015, 1.5);
+
+    // Short metallic resonance
+    var ring = ctx.createOscillator();
+    var ringGain = ctx.createGain();
+
+    ring.type = "sine";
+    ring.frequency.setValueAtTime(1450, time + 0.02);
+    ring.frequency.exponentialRampToValueAtTime(
+      850,
+      time + 0.55
+    );
+
+    ringGain.gain.setValueAtTime(0.0001, time);
+    ringGain.gain.exponentialRampToValueAtTime(
+      0.12,
+      time + 0.025
+    );
+    ringGain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      time + 0.65
+    );
+
+    ring.connect(ringGain);
+    ringGain.connect(out);
+
+    ring.start(time + 0.02);
+    ring.stop(time + 0.66);
+  }
+
+
+  /* ---- Solitaire-style win sound helpers ---- */
+
+  /* Short noise buffer, used only for the card flick sounds. */
+  function makeCardNoise(ctx) {
+    var buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  }
+
+  /* One brass-like note: detuned saw waves + lowpass that opens up. */
+  function brassNote(ctx, out, time, freq, duration, volume) {
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(500, time);
+    filter.frequency.exponentialRampToValueAtTime(3200, time + 0.06);
+    filter.frequency.exponentialRampToValueAtTime(1600, time + duration);
+
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + 0.025);
+    gain.gain.setValueAtTime(volume * 0.85, time + Math.max(0.03, duration - 0.08));
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration + 0.06);
+
+    filter.connect(gain);
+    gain.connect(out);
+
+    [-6, 6].forEach(function (detune) {
+      var osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      osc.frequency.value = freq;
+      osc.detune.value = detune;
+      osc.connect(filter);
+      osc.start(time);
+      osc.stop(time + duration + 0.08);
+    });
+
+    // Octave-down body
+    var body = ctx.createOscillator();
+    body.type = "triangle";
+    body.frequency.value = freq / 2;
+    body.connect(filter);
+    body.start(time);
+    body.stop(time + duration + 0.08);
+  }
+
+  /* One card flick / landing sound. */
+  function cardFlick(ctx, out, time, noise, volume) {
+    var src = ctx.createBufferSource();
+    src.buffer = noise;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 2200 + Math.random() * 2800;
+    filter.Q.value = 1.4;
+
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(volume, time + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(out);
+
+    src.start(time, Math.random() * 0.8);
+    src.stop(time + 0.05);
+
+    // Soft thump as the card lands
+    var thump = ctx.createOscillator();
+    var thumpGain = ctx.createGain();
+    thump.type = "sine";
+    thump.frequency.setValueAtTime(180 + Math.random() * 60, time);
+    thump.frequency.exponentialRampToValueAtTime(90, time + 0.04);
+    thumpGain.gain.setValueAtTime(0.0001, time);
+    thumpGain.gain.exponentialRampToValueAtTime(volume * 0.5, time + 0.003);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+    thump.connect(thumpGain);
+    thumpGain.connect(out);
+    thump.start(time);
+    thump.stop(time + 0.06);
+  }
+
+
   function shuffle(array) {
     var a = array.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -567,125 +777,295 @@
       Storage.set("settings", this.settings);
     }
 
+
+    /* ============================================================
+      PREMIUM CASINO ROULETTE SOUND EFFECTS
+      ============================================================ */
+
     ensureAudio() {
       if (this.audioCtx) {
-        if (this.audioCtx.state === "suspended") this.audioCtx.resume();
+        if (this.audioCtx.state === "suspended") {
+          this.audioCtx.resume();
+        }
         return this.audioCtx;
       }
+
       var AudioCtx = global.AudioContext || global.webkitAudioContext;
       if (!AudioCtx) return null;
+
       try {
         this.audioCtx = new AudioCtx();
       } catch (e) {
         return null;
       }
+
       return this.audioCtx;
     }
 
+
+    /* ================= BUTTON PRESS ================= */
+
     playPress() {
       if (!this.settings.sound) return;
+
       var ctx = this.ensureAudio();
       if (!ctx) return;
+
       try {
-        var osc = ctx.createOscillator();
-        var gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(520, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.07);
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.13);
-      } catch (e) { /* audio is optional */ }
+        var now = ctx.currentTime;
+
+        rouletteClick(
+          ctx,
+          ctx.destination,
+          now,
+          0.65
+        );
+
+      } catch (e) {}
     }
+
+
+    /* ================= MAXIMUM CHARGE ================= */
 
     playMax() {
       if (!this.settings.sound) return;
+
       var ctx = this.ensureAudio();
       if (!ctx) return;
+
       try {
-        [880, 1108, 1318].forEach(function (freq, i) {
+        var now = ctx.currentTime;
+
+        // Rising casino-style power-up
+        var notes = [659.25, 783.99, 987.77, 1174.66, 1567.98];
+
+        notes.forEach(function (freq, i) {
+          var t = now + i * 0.065;
+
           var osc = ctx.createOscillator();
           var gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          var t = ctx.currentTime + i * 0.06;
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq * 0.75, t);
+          osc.frequency.exponentialRampToValueAtTime(
+            freq,
+            t + 0.10
+          );
+
           gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.06, t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-          osc.connect(gain).connect(ctx.destination);
+          gain.gain.exponentialRampToValueAtTime(
+            0.09,
+            t + 0.015
+          );
+          gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            t + 0.30
+          );
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
           osc.start(t);
-          osc.stop(t + 0.2);
+          osc.stop(t + 0.32);
         });
-      } catch (e) { /* ignore */ }
+
+        // Power confirmation impact
+        rouletteStopImpact(
+          ctx,
+          ctx.destination,
+          now + 0.25
+        );
+
+      } catch (e) {}
     }
+
+
+    /* ================= ROULETTE SPIN START ================= */
 
     startSpinSound() {
       if (!this.settings.sound) return;
+
       var ctx = this.ensureAudio();
       if (!ctx) return;
+
       try {
-        var osc = ctx.createOscillator();
-        var filter = ctx.createBiquadFilter();
-        var gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.value = 70;
-        filter.type = "lowpass";
-        filter.frequency.value = 700;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.25);
-        osc.connect(filter).connect(gain).connect(ctx.destination);
-        osc.start();
-        this.spinSound = { osc: osc, gain: gain, filter: filter, ctx: ctx };
+        var master = ctx.createGain();
+        master.gain.value = 0.0001;
+        master.connect(ctx.destination);
+
+        master.gain.setTargetAtTime(
+          0.65,
+          ctx.currentTime,
+          0.035
+        );
+
+        this.spinSound = {
+          ctx: ctx,
+          master: master,
+
+          nextTick: ctx.currentTime + 0.02,
+          tickCount: 0
+        };
+
+        this.updateSpinSound(0);
+
       } catch (e) {
         this.spinSound = null;
       }
     }
 
+
+    /* ================= DYNAMIC ROULETTE TICKS ================= */
+
     updateSpinSound(t) {
       if (!this.spinSound) return;
+
       try {
-        var ctx = this.spinSound.ctx;
-        var freq = 70 + 150 * Math.sin(Math.PI * t);
-        this.spinSound.osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.05);
-        this.spinSound.filter.frequency.setTargetAtTime(500 + 900 * (1 - t), ctx.currentTime, 0.08);
-      } catch (e) { /* ignore */ }
+        var s = this.spinSound;
+        var ctx = s.ctx;
+        var now = ctx.currentTime;
+
+        t = Math.max(0, Math.min(1, t));
+
+        /*
+          Roulette timing:
+          Fast clicks at the beginning.
+          Gradually slower clicks near the end.
+        */
+
+        var slowdown = Math.pow(t, 2.2);
+
+        var interval = 0.055 + (slowdown * 0.48);
+
+        // Keep the clicks strong but gradually quieter
+        var intensity = 1.0 - (t * 0.40);
+
+        // Prevent scheduling behind the audio clock
+        if (s.nextTick < now) {
+          s.nextTick = now + 0.01;
+        }
+
+        // Schedule clicks slightly ahead of playback
+        while (s.nextTick < now + 0.12) {
+
+          // Slight variation makes the clicks feel less synthetic
+          var variation = 0.88 + Math.random() * 0.24;
+
+          rouletteClick(
+            ctx,
+            s.master,
+            s.nextTick,
+            intensity * variation
+          );
+
+          s.tickCount++;
+
+          // Progressively slower roulette clicks
+          s.nextTick += interval;
+        }
+
+      } catch (e) {}
     }
+
+
+    /* ================= ROULETTE FINAL STOP ================= */
 
     stopSpinSound() {
       if (!this.spinSound) return;
+
+      var s = this.spinSound;
+      var ctx = s.ctx;
+
       try {
-        var s = this.spinSound;
-        s.gain.gain.cancelScheduledValues(s.ctx.currentTime);
-        s.gain.gain.setValueAtTime(Math.max(s.gain.gain.value, 0.0001), s.ctx.currentTime);
-        s.gain.gain.exponentialRampToValueAtTime(0.0001, s.ctx.currentTime + 0.35);
-        s.osc.stop(s.ctx.currentTime + 0.4);
-      } catch (e) { /* ignore */ }
+        var now = ctx.currentTime;
+
+        // Final mechanical roulette impact
+        rouletteStopImpact(
+          ctx,
+          ctx.destination,
+          now + 0.015
+        );
+
+        // Fade continuous spinning audio
+        s.master.gain.cancelScheduledValues(now);
+
+        s.master.gain.setValueAtTime(
+          Math.max(s.master.gain.value, 0.0001),
+          now
+        );
+
+        s.master.gain.linearRampToValueAtTime(
+          0,
+          now + 0.22
+        );
+
+        // Clean up continuous audio sources
+        setTimeout(function () {
+          try {
+            s.master.disconnect();
+
+          } catch (e) {}
+        }, 500);
+
+      } catch (e) {}
+
       this.spinSound = null;
     }
 
+
+    /* ================= WINNER CELEBRATION ================= */
+    /* Solitaire-style victory: brass fanfare + cascading cards. */
+
     playWin() {
       if (!this.settings.sound) return;
+
       var ctx = this.ensureAudio();
       if (!ctx) return;
+
       try {
-        var notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach(function (freq, i) {
-          var osc = ctx.createOscillator();
-          var gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          var t = ctx.currentTime + i * 0.12;
-          gain.gain.setValueAtTime(0.0001, t);
-          gain.gain.exponentialRampToValueAtTime(0.09, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-          osc.connect(gain).connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.5);
+        var now = ctx.currentTime + 0.1;
+
+        var master = ctx.createGain();
+        master.gain.value = 0.9;
+        master.connect(ctx.destination);
+
+        // --- Brass fanfare: "ta-ta-ta TAAA ... ta-ta TAAAAA" ---
+        var melody = [
+          [0.00, 392.00, 0.11],
+          [0.14, 392.00, 0.11],
+          [0.28, 392.00, 0.11],
+          [0.42, 523.25, 0.42],
+          [0.90, 440.00, 0.11],
+          [1.04, 523.25, 0.11],
+          [1.18, 659.25, 0.55]
+        ];
+
+        melody.forEach(function (n) {
+          brassNote(ctx, master, now + n[0], n[1], n[2], 0.11);
         });
-      } catch (e) { /* ignore */ }
+
+        // Final held major chord
+        var chordTime = now + 1.85;
+        [261.63, 329.63, 392.00, 523.25, 659.25].forEach(function (f) {
+          brassNote(ctx, master, chordTime, f, 1.3, 0.075);
+        });
+
+        // --- Cascading cards: flicks that thin out over time ---
+        var noise = this.cardNoise || (this.cardNoise = makeCardNoise(ctx));
+        var cascadeStart = now + 0.15;
+        var cascadeLength = 3.0;
+        var t = 0;
+
+        while (t < cascadeLength) {
+          var progress = t / cascadeLength;
+          var vol = 0.16 * (1 - progress * 0.7);
+          cardFlick(ctx, master, cascadeStart + t, noise, vol);
+
+          // Fast at first, gradually spacing out
+          t += 0.045 + progress * 0.09 + Math.random() * 0.025;
+        }
+
+      } catch (e) {}
     }
 
     toggleFullscreen() {
