@@ -1,88 +1,179 @@
-# Spin The Wheel
+# 🎡 Spin The Wheel
 
-A complete, modern, responsive, offline-capable **Spin the Wheel** application built with HTML5, CSS3, Canvas API, and vanilla JavaScript. No backend, no database, no external APIs, no build step.
+A fun, easy-to-use spinning wheel for making choices. Type in your options, hold the button to charge up, let go, and see who (or what) wins!
 
-## Features
+Works on your computer, phone, and tablet. No sign-up, no internet connection needed after the page loads, and nothing is ever sent anywhere.
 
-- **Canvas wheel** with equal sections, vibrant colors, adaptive labels, fixed top pointer, and a professional center hub.
-- **Manual positioning** by dragging with mouse/touch, a 0–360° slider, fine (±1°) and coarse (±15°) rotation buttons, and a Reset Position button. Manual positioning is completely independent of spinning.
-- **Hold-to-charge hand button** using Pointer Events (mouse, touch) and keyboard (Space / Enter). Holding charges from 0–100%; the instant it hits 100% the special effect flashes and the meter restarts at 0% with no pause, repeating while still held. Releasing spins with the strength shown at that moment. Quick tap = minimum-strength spin. No strength slider and no click-to-spin shortcut.
-- **Real-time strength indicator to the right of the button**: large percentage above a simple vertical power meter, with the “Spin Power” caption below the bar. The percentage, bar, and button glow change color with charge level. 100% triggers a special pulsing effect, then the meter loops back to 0%. The percentage freezes on release and resets to 0% immediately when the spin finishes, so the next charge always starts from 0% with no buffer.
-- **Natural spin animation** driven by `requestAnimationFrame`, with cubic in/out easing, acceleration + deceleration, power-based rotation counts (2–20) and durations, and cancellation/state management.
-- **Mathematical winner detection** derived from the actual final wheel rotation under the fixed pointer — never a random pick.
-- **Winner modal** with confetti, the winning entry name, Spin Again, Close, and a **Remove winner from wheel** action (the spin stays in history).
-- **Entry management**: a multiline text field where each line is one entry — add or delete entries by editing lines. Also shuffle the list order, clear all, change individual colors (swatch row), randomize colors, and restore defaults. At least two entries are required to spin.
-- **Spin history** with winner, timestamp, strength, and rotations; newest first; clearable; saved locally.
-- **Settings**: sound effects toggle (synthesized Web Audio, no audio files) with an energetic rising whoosh and accelerating pulse while spinning, configurable charge duration (1–6 s), fullscreen mode, and Reset Wheel. Header **Show/Hide Entries** and **Show/Hide Controls** buttons reveal or hide the Wheel Entries and the Manual Position/Settings panels; those choices are saved.
-- **Persistence**: entries, settings, and history stored in `localStorage`.
-- **High-DPI and resize aware** canvas rendering via `ResizeObserver` and `devicePixelRatio`.
-- Responsive desktop/mobile layout: Wheel Entries beside the wheel, with Manual Position and Settings directly below; touch-friendly controls throughout.
+**Great for:**
+- Picking who goes first, who presents, or who pays
+- Choosing a restaurant, movie, game, or activity
+- Classroom raffles, giveaways, and picking students
+- Team icebreakers, chores, and party games
+- Settling any "you decide!" debate
 
-## Project structure
+---
 
-```
-spin-the-wheel/
-├── index.html          # Markup and UI structure
-├── css/
-│   └── style.css       # All styling, animations, responsive rules
-├── js/
-│   ├── storage.js      # localStorage wrapper (JSON, safe failures)
-│   ├── wheel.js        # Canvas rendering + rotation source of truth
-│   ├── spin.js         # Power calculation + rAF animator
-│   ├── controls.js     # Pointer/keyboard input handling
-│   └── app.js          # State machine and application orchestration
-└── README.md
-```
+## Quick Start
 
-Load order matters: `storage.js` → `wheel.js` → `spin.js` → `controls.js` → `app.js`.
+1. **Open the app** in your browser (Chrome, Edge, Firefox, or Safari).
+2. **Add your entries** in the *Wheel Entries* box. Type one option per line.
+3. **Press and hold the hand button.** The power meter fills up.
+4. **Let go** to spin. The longer you hold, the harder the wheel spins.
+5. **See the winner** in the pop-up. 🎉
 
-## Run locally
+---
 
-Because the app uses plain scripts (no ES modules), it works by opening the file directly:
+## How to Spin
 
-1. Download or clone the repository.
-2. Open `index.html` in a modern browser (Chrome, Edge, Firefox, Safari).
+### Hold to charge
+- Press and hold the **hand button** (with your mouse, finger, or the **Space** / **Enter** key).
+- The **Spin Power** meter beside the button fills from 0% to 100%.
+- When it reaches 100%, you'll see a special flash, and the meter starts again from 0% while you keep holding.
+- **Release** to spin. Your spin strength is whatever the meter shows at that moment.
 
-For a local server (recommended for accurate storage/fullscreen behavior):
+### What the strength means
+| Hold time | Result |
+|---|---|
+| Quick tap | A gentle, short spin |
+| Medium hold | A solid spin with several turns |
+| Release near 100% | A big, long, dramatic spin |
 
-```powershell
-# Python
-python -m http.server 8000
-# then browse to http://localhost:8000
-```
+The meter and button change color as the power grows, so you can see how strong your spin will be.
 
-```powershell
-# Node.js (if installed)
-npx serve .
-```
+> **Tip:** You can't change the power with a slider. It's all in the timing of your hold!
 
-## Deploy to GitHub Pages
+### Fair results, every time
+The winner is the section under the **pointer at the top** of the wheel when it stops. The result is based purely on where the wheel really lands, so it's honest and can't be rigged by the app.
 
-1. Create a GitHub repository and push the project files (including the `index.html` at the repository root).
-2. In the repository, go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-4. Choose branch `main` (or `master`) and folder `/ (root)`, then save.
-5. Wait a minute and visit `https://<username>.github.io/<repository-name>/`.
+---
 
-All paths are relative, so deployment in a repository subfolder works without changes.
+## Setting Up Your Wheel
 
-## How it works
+### Add, edit, or remove entries
+- Each **line** in the *Wheel Entries* box is one slice of the wheel.
+- Add a new line to add an entry, edit a line to rename it, delete a line to remove it.
+- You need **at least 2 entries** to spin.
 
-- The wheel's rotation is stored as a single number of degrees in `Wheel.rotation`. Drawing converts it to radians; winner detection uses `localAngle = normalize(sector/2 - rotation)`, then `floor(localAngle / sector)`.
-- Manual dragging adds the shortest angular delta to the current rotation. Slider/buttons set it directly. None of these touch the animation.
-- Charging uses `performance.now()` elapsed time divided by the configured charge duration. Release rounds the value (minimum 1%) and passes it to `Spin.calculate()`, which maps it to a rotation count and duration.
-- The animator interpolates from the preserved starting angle to `start + rotations*360 + smallOffset` using cubic easing, then normalizes the final angle. The winner is computed from that final angle.
-- Valid state transitions are enforced: `IDLE → MANUAL_POSITIONING → IDLE`, `IDLE → CHARGING → SPINNING → RESULT → IDLE`.
+### Handy entry tools
+- **Shuffle** – mixes up the order of your entries.
+- **Randomize Colors** – gives every slice a fresh color.
+- **Change a single color** – tap a color swatch to pick your own.
+- **Clear All** – empties the list so you can start fresh.
+- **Restore Defaults** – brings back the original example entries.
 
-## Testing checklist
+### After someone wins
+When the winner pop-up appears, you can:
+- **Spin Again** – go another round right away.
+- **Remove winner from wheel** – take the winner off the wheel (great for picking multiple people one after another, without repeats). The result still stays in your history.
+- **Close** – dismiss the pop-up and keep the wheel as it is.
 
-1. Drag the wheel with a mouse and with touch; confirm real-time rotation and no spin.
-2. Use the slider, ±1°/±15° buttons, and Reset Position; confirm the angle readout matches.
-3. Quick tap the hand button → weak spin; hold 1 s / 2 s / 3 s → progressively stronger spins; hold past 100% → meter stays at 100% with the special effect.
-4. Verify releasing immediately still spins, and that spinning cannot be triggered or charged again while in progress.
-5. Confirm the winner shown always equals the section under the top pointer.
-6. Try 2, 5, 10, and 20 entries; add/edit/delete/clear entries; randomize colors; reset defaults.
-7. Refresh the page and confirm entries, settings, and history persist.
-8. Check desktop and mobile layouts, fullscreen mode, and the sound toggle.
+---
 
-All settings and data are stored only in your browser; clearing site data resets the app to its defaults.
+## Positioning the Wheel (Optional)
+
+Want the wheel to start from a particular spot? Use the **Manual Position** panel:
+
+- **Drag the wheel** with your mouse or finger to turn it.
+- Use the **slider** (0–360°) for exact positioning.
+- Use the **±1°** buttons for tiny adjustments and **±15°** for bigger ones.
+- Press **Reset Position** to put it back to the start.
+
+Moving the wheel by hand never spins it. It only changes where it's pointing.
+
+---
+
+## Spin History
+
+Every spin is saved in the **History** list, newest first. Each entry shows:
+- Who or what won
+- When it happened
+- How strong the spin was
+- How many full rotations it made
+
+You can clear the history any time with the **Clear** button.
+
+---
+
+## Settings
+
+| Setting | What it does |
+|---|---|
+| **Sound effects** | Turn the whoosh and spinning sounds on or off |
+| **Charge duration** | How many seconds (1–6) it takes to fill the meter. Shorter = faster, longer = more precise control |
+| **Fullscreen** | Fill your whole screen, perfect for classrooms and presentations |
+| **Reset Wheel** | Restores the wheel to its original state |
+
+### Show / Hide panels
+Use the buttons at the top to **Show/Hide Entries** and **Show/Hide Controls**. Hide the extras for a clean, distraction-free wheel, which is perfect for projecting on a big screen. The app remembers your choice.
+
+---
+
+## Tips & Tricks
+
+- **For presentations:** Turn on Fullscreen and hide the Entries and Controls panels.
+- **Picking several winners:** Use *Remove winner from wheel* after each spin so nobody gets picked twice.
+- **Want a super-dramatic spin?** Hold until the meter hits 100% and keep holding for a couple of loops before letting go.
+- **On a phone?** Everything is touch-friendly. Just press and hold the hand button with your thumb.
+- **Prefer the keyboard?** Hold **Space** or **Enter** to charge, and release to spin.
+
+---
+
+## Frequently Asked Questions
+
+**Is the result really random?**
+The outcome depends on your hold time and where the wheel physically ends up. The winner is always the slice under the top pointer, so what you see is exactly what you get.
+
+**Do my entries disappear when I refresh the page?**
+No. Your entries, settings, and history are saved in your browser and will be there next time.
+
+**Can I use it without internet?**
+Yes. Once the page has loaded, it works offline.
+
+**Is my data shared with anyone?**
+No. Everything stays on your device. There are no accounts, servers, or tracking.
+
+**Why can't I spin?**
+Make sure you have at least 2 entries, and that the wheel isn't already spinning. You also need to wait for the current spin to finish before starting a new one.
+
+**Why is the hand button not responding?**
+Press and *hold* it. A quick click only gives a very weak spin.
+
+**I lost my entries or history. What happened?**
+Everything is stored in your browser. If you clear your browser's site data, use a private/incognito window, or switch to a different browser or device, the app starts fresh with its defaults.
+
+**Can I share my wheel with someone else?**
+Settings are stored per browser, so each person sets up their own wheel. Simply open the app and type in the entries.
+
+---
+
+## Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| No sound | Check that *Sound effects* is on in Settings and your device isn't muted. Some browsers only allow sound after you've interacted with the page. |
+| Wheel looks blurry or the wrong size | Refresh the page or resize your window. The wheel adjusts automatically. |
+| Fullscreen doesn't work | Some mobile browsers limit fullscreen. Try a different browser or add the page to your home screen. |
+| Something looks off | Press **Reset Wheel** in Settings to restore everything to normal. |
+
+---
+
+## Supported Browsers
+
+Works on the current versions of **Chrome**, **Edge**, **Firefox**, and **Safari**, on desktop, Android, and iOS.
+
+---
+
+## For Site Owners: Putting It Online
+
+Want to host the wheel yourself so others can use it with a link?
+
+1. Upload the project files to a GitHub repository (keep `index.html` at the top level).
+2. In your repository, go to **Settings → Pages**.
+3. Under **Source**, choose **Deploy from a branch**, then select `main` and `/ (root)`, and save.
+4. After a minute or so, your wheel will be live at `https://<your-username>.github.io/<repository-name>/`.
+
+You can also just open `index.html` directly on your computer to use it, with no hosting needed.
+
+---
+
+Enjoy the spin! 🎉

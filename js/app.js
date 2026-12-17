@@ -250,6 +250,79 @@
   }
 
 
+  /* Launch whoosh: noise sweep that scales with spin power (0-100). */
+  function launchWhoosh(ctx, out, time, noise, strength) {
+    var p = Math.max(0, Math.min(1, strength / 100));
+    var duration = 0.35 + p * 0.40;
+
+    var src = ctx.createBufferSource();
+    src.buffer = noise;
+
+    var filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.value = 1.1;
+    filter.frequency.setValueAtTime(250, time);
+    filter.frequency.exponentialRampToValueAtTime(1800 + p * 1800, time + duration * 0.85);
+
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(0.20 + p * 0.35, time + duration * 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(out);
+
+    src.start(time, Math.random() * 0.2);
+    src.stop(time + duration + 0.02);
+
+    // Soft rising tone under the whoosh for body
+    var tone = ctx.createOscillator();
+    var toneGain = ctx.createGain();
+    tone.type = "sine";
+    tone.frequency.setValueAtTime(120, time);
+    tone.frequency.exponentialRampToValueAtTime(380 + p * 300, time + duration);
+    toneGain.gain.setValueAtTime(0.0001, time);
+    toneGain.gain.exponentialRampToValueAtTime(0.03 + p * 0.05, time + duration * 0.4);
+    toneGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    tone.connect(toneGain);
+    toneGain.connect(out);
+    tone.start(time);
+    tone.stop(time + duration + 0.02);
+  }
+
+  /* Pointer flapper snapping past a peg: a short, woody "tok". */
+  function flapperHit(ctx, out, time, intensity) {
+    intensity = Math.max(0.05, intensity);
+
+    var tok = ctx.createOscillator();
+    var tokGain = ctx.createGain();
+    tok.type = "triangle";
+    tok.frequency.setValueAtTime(340 + Math.random() * 40, time);
+    tok.frequency.exponentialRampToValueAtTime(140, time + 0.05);
+    tokGain.gain.setValueAtTime(0.0001, time);
+    tokGain.gain.exponentialRampToValueAtTime(intensity * 0.22, time + 0.003);
+    tokGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
+    tok.connect(tokGain);
+    tokGain.connect(out);
+    tok.start(time);
+    tok.stop(time + 0.08);
+
+    // Tiny snap on top
+    var snap = ctx.createOscillator();
+    var snapGain = ctx.createGain();
+    snap.type = "square";
+    snap.frequency.setValueAtTime(900 + Math.random() * 150, time);
+    snapGain.gain.setValueAtTime(0.0001, time);
+    snapGain.gain.exponentialRampToValueAtTime(intensity * 0.05, time + 0.001);
+    snapGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.012);
+    snap.connect(snapGain);
+    snapGain.connect(out);
+    snap.start(time);
+    snap.stop(time + 0.02);
+  }
+
+
   function shuffle(array) {
     var a = array.slice();
     for (var i = a.length - 1; i > 0; i--) {
@@ -482,7 +555,7 @@
       var targetRotation = startRotation + plan.degrees;
       var self = this;
 
-      this.startSpinSound();
+      this.startSpinSound(strength);
 
       this.animator.spin({
         from: startRotation,
@@ -491,7 +564,7 @@
         onUpdate: function (degrees, t) {
           self.wheel.setRotation(degrees);
           self.syncRotationUI();
-          self.updateSpinSound(t);
+          self.updateSpinSound(t, degrees);
         },
         onComplete: function () {
           self.wheel.setRotation(Wheel.normalize(targetRotation));
@@ -882,7 +955,7 @@
 
     /* ================= ROULETTE SPIN START ================= */
 
-    startSpinSound() {
+    startSpinSound(strength) {
       if (!this.settings.sound) return;
 
       var ctx = this.ensureAudio();
@@ -899,9 +972,34 @@
           0.035
         );
 
+        var noise = this.cardNoise || (this.cardNoise = makeCardNoise(ctx));
+
+        // A) Launch whoosh, scaled to the spin power
+        launchWhoosh(ctx, master, ctx.currentTime + 0.01, noise, strength || 50);
+
+        // D) Low suspense swell (silent until the wheel is nearly stopped)
+        var swell = ctx.createOscillator();
+        var swellGain = ctx.createGain();
+        swell.type = "triangle";
+        swell.frequency.value = 55;
+        swellGain.gain.value = 0.0001;
+        swell.connect(swellGain);
+        swellGain.connect(master);
+        swell.start();
+
+        var sector = 360 / Math.max(1, this.entries.length);
+
         this.spinSound = {
           ctx: ctx,
           master: master,
+
+          swell: swell,
+          swellGain: swellGain,
+
+          // B) Flapper tracking
+          sector: sector,
+          lastSector: Math.floor(this.wheel.rotation / sector),
+          lastFlap: 0,
 
           nextTick: ctx.currentTime + 0.02,
           tickCount: 0
@@ -917,7 +1015,7 @@
 
     /* ================= DYNAMIC ROULETTE TICKS ================= */
 
-    updateSpinSound(t) {
+    updateSpinSound(t, degrees) {
       if (!this.spinSound) return;
 
       try {
@@ -937,8 +1035,34 @@
 
         var interval = 0.055 + (slowdown * 0.48);
 
-        // Keep the clicks strong but gradually quieter
-        var intensity = 1.0 - (t * 0.40);
+        // D) Suspense builds over the last 20% of the spin
+        var suspense = t > 0.8 ? (t - 0.8) / 0.2 : 0;
+
+        // Keep the clicks strong but gradually quieter,
+        // then louder again during the final suspense stretch
+        var intensity = 1.0 - (t * 0.40) + (suspense * 0.7);
+
+        // D) Low swell grows and rises in pitch toward the stop
+        if (s.swell) {
+          s.swell.frequency.setTargetAtTime(55 + suspense * 70, now, 0.05);
+          s.swellGain.gain.setTargetAtTime(
+            0.0001 + 0.09 * Math.pow(suspense, 1.4),
+            now,
+            0.05
+          );
+        }
+
+        // B) Flapper hit each time a sector line passes the pointer
+        if (typeof degrees === "number" && s.sector) {
+          var sectorIndex = Math.floor(degrees / s.sector);
+          if (sectorIndex !== s.lastSector) {
+            s.lastSector = sectorIndex;
+            if (now - s.lastFlap >= 0.03) {
+              flapperHit(ctx, s.master, now + 0.005, 0.6 + (t * 0.5));
+              s.lastFlap = now;
+            }
+          }
+        }
 
         // Prevent scheduling behind the audio clock
         if (s.nextTick < now) {
@@ -1002,6 +1126,12 @@
         // Clean up continuous audio sources
         setTimeout(function () {
           try {
+            if (s.swell) {
+              s.swell.stop();
+              s.swell.disconnect();
+              s.swellGain.disconnect();
+            }
+
             s.master.disconnect();
 
           } catch (e) {}
