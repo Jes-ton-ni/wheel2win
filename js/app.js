@@ -341,14 +341,18 @@
       this.entries = this._loadEntries();
       this.history = Storage.get("history", []);
       if (!Array.isArray(this.history)) this.history = [];
-      this.settings = Storage.get("settings", { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true });
+      this.settings = Storage.get("settings", { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true, fixedStrength: false, fixedStrengthValue: 100 });
       if (!this.settings || typeof this.settings !== "object") {
-        this.settings = { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true };
+        this.settings = { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true, fixedStrength: false, fixedStrengthValue: 100 };
       }
       if (typeof this.settings.sound !== "boolean") this.settings.sound = true;
       if (typeof this.settings.chargeSeconds !== "number") this.settings.chargeSeconds = 3;
       if (typeof this.settings.controlsVisible !== "boolean") this.settings.controlsVisible = false;
       if (typeof this.settings.entriesVisible !== "boolean") this.settings.entriesVisible = true;
+      if (typeof this.settings.fixedStrength !== "boolean") this.settings.fixedStrength = false;
+      var fixedValue = Number(this.settings.fixedStrengthValue);
+      if (!isFinite(fixedValue)) fixedValue = 100;
+      this.settings.fixedStrengthValue = Math.max(1, Math.min(100, Math.round(fixedValue)));
 
       // --- core objects ---
       this.wheel = new Wheel(this.el.wheelCanvas, this.el.wheelStage, this.entries);
@@ -383,12 +387,13 @@
     _collectElements() {
       var ids = [
         "wheelStage", "wheelCanvas", "dragHint", "entryCountBadge", "entryCountMini",
-        "strengthCard", "strengthPercent", "powerMeterFill",
+        "strengthCard", "strengthPercent", "powerMeterFill", "spinTip",
         "holdBtn", "rotationSlider", "angleValue",
         "nudgeDown15", "nudgeDown1", "nudgeUp1", "nudgeUp15", "resetPositionBtn",
         "entriesInput", "colorRow",
         "shuffleEntriesBtn", "randomizeColorsBtn", "resetEntriesBtn", "clearEntriesBtn",
         "soundToggle", "soundLabel", "chargeSpeedSlider", "chargeSpeedValue",
+        "fixedStrengthToggle", "fixedStrengthSlider", "fixedStrengthValue", "fixedStrengthControl",
         "resetWheelBtn", "fullscreenBtn", "fullscreenBtn2",
         "controlsToggleBtn", "controlsToggleLabel", "sideColumn",
         "entriesToggleBtn", "entriesToggleLabel", "entriesPanel", "wheelRow",
@@ -479,16 +484,23 @@
       this.playPress();
       clearTimeout(this.charge.maxTimer);
       this.charge.cycleStart = performance.now();
-      this.charge.strength = 0;
+      this.charge.strength = this.settings.fixedStrength ? this.settings.fixedStrengthValue : 0;
       this.el.holdBtn.classList.add("charging");
       this.el.holdBtn.classList.remove("maxed");
       this.el.strengthCard.classList.remove("maxed");
-      this.updateStrengthUI(0);
+      this.updateStrengthUI(this.charge.strength);
 
       var self = this;
 
       function tick(now) {
         if (self.state !== State.CHARGING) return;
+
+        if (self.settings.fixedStrength) {
+          self.charge.strength = self.settings.fixedStrengthValue;
+          self.updateStrengthUI(self.charge.strength);
+          self.charge.rafId = requestAnimationFrame(tick);
+          return;
+        }
 
         var duration = self.settings.chargeSeconds * 1000;
         self.charge.strength = Math.min(100, ((now - self.charge.cycleStart) / duration) * 100);
@@ -822,6 +834,19 @@
       this.el.soundLabel.textContent = this.settings.sound ? "Sound On" : "Sound Off";
       this.el.chargeSpeedSlider.value = this.settings.chargeSeconds;
       this.el.chargeSpeedValue.textContent = Number(this.settings.chargeSeconds).toFixed(1) + "s";
+      this.el.fixedStrengthToggle.checked = this.settings.fixedStrength;
+      this.el.fixedStrengthSlider.value = this.settings.fixedStrengthValue;
+      this.el.fixedStrengthValue.textContent = this.settings.fixedStrengthValue + "%";
+      this.el.fixedStrengthControl.hidden = !this.settings.fixedStrength;
+      this.syncSpinTip();
+    }
+
+    syncSpinTip() {
+      if (this.settings.fixedStrength) {
+        this.el.spinTip.textContent = "Fixed spin strength: every spin uses " + this.settings.fixedStrengthValue + "% power";
+      } else {
+        this.el.spinTip.innerHTML = "Quick tap = gentle spin &nbsp;•&nbsp; Longer hold = stronger spin";
+      }
     }
 
     applyControlsVisibility(visible) {
@@ -1307,6 +1332,30 @@
         self.settings.chargeSeconds = parseFloat(el.chargeSpeedSlider.value);
         el.chargeSpeedValue.textContent = self.settings.chargeSeconds.toFixed(1) + "s";
         self.saveSettings();
+      });
+
+      el.fixedStrengthToggle.addEventListener("change", function () {
+        self.settings.fixedStrength = el.fixedStrengthToggle.checked;
+        el.fixedStrengthControl.hidden = !self.settings.fixedStrength;
+        self.syncSpinTip();
+        self.saveSettings();
+        if (self.state === State.CHARGING && self.settings.fixedStrength) {
+          self.charge.strength = self.settings.fixedStrengthValue;
+          self.updateStrengthUI(self.charge.strength);
+        }
+        self.playPress();
+      });
+
+      el.fixedStrengthSlider.addEventListener("input", function () {
+        var value = Math.max(1, Math.min(100, Math.round(parseFloat(el.fixedStrengthSlider.value) || 100)));
+        self.settings.fixedStrengthValue = value;
+        el.fixedStrengthValue.textContent = value + "%";
+        self.syncSpinTip();
+        self.saveSettings();
+        if (self.state === State.CHARGING && self.settings.fixedStrength) {
+          self.charge.strength = value;
+          self.updateStrengthUI(value);
+        }
       });
 
       el.removeWinnerBtn.addEventListener("click", function () { self.removeWinner(); });

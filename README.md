@@ -100,6 +100,7 @@ You can clear the history any time with the **Clear** button.
 |---|---|
 | **Sound effects** | Turn the whoosh and spinning sounds on or off |
 | **Charge duration** | How many seconds (1–6) it takes to fill the meter. Shorter = faster, longer = more precise control |
+| **Fixed spin strength** | Turn on to ignore how long you hold and always spin at the chosen power (1–100%) |
 | **Fullscreen** | Fill your whole screen, perfect for classrooms and presentations |
 | **Reset Wheel** | Restores the wheel to its original state |
 

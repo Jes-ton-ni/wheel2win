@@ -87,7 +87,7 @@
             </div>
           </div>
         </div>
-        <p class="spin-tip">Quick tap = gentle spin &nbsp;•&nbsp; Longer hold = stronger spin</p>
+        <p class="spin-tip" id="spinTip">Quick tap = gentle spin &nbsp;•&nbsp; Longer hold = stronger spin</p>
       </section>
 
       <!-- ENTRY MANAGEMENT — beside the wheel -->
@@ -144,6 +144,23 @@
             <div class="setting-value"><span id="chargeSpeedValue">3.0s</span></div>
           </div>
           <input type="range" id="chargeSpeedSlider" class="rotation-slider" min="1" max="6" step="0.5" value="3" aria-label="Charge duration in seconds">
+          <div class="setting-row fixed-strength-row">
+            <div>
+              <div class="setting-name">Fixed spin strength</div>
+              <div class="setting-hint">Ignore hold time and always spin at set power</div>
+            </div>
+            <label class="switch" title="Toggle fixed spin strength">
+              <input type="checkbox" id="fixedStrengthToggle" aria-label="Fixed spin strength">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+          <div class="fixed-strength-control" id="fixedStrengthControl" hidden>
+            <div class="setting-row">
+              <div class="setting-name">Spin strength</div>
+              <div class="setting-value"><span id="fixedStrengthValue">100%</span></div>
+            </div>
+            <input type="range" id="fixedStrengthSlider" class="rotation-slider" min="1" max="100" step="1" value="100" aria-label="Fixed spin strength percentage">
+          </div>
           <div class="btn-grid">
             <button class="small-btn" id="resetWheelBtn" type="button">Reset Wheel</button>
             <button class="small-btn" id="fullscreenBtn2" type="button">Fullscreen</button>
