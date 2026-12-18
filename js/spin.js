@@ -31,9 +31,9 @@
       // Stronger spins take longer.
       var duration = 2200 + strength * 38; // 2.2s -> 6.0s
 
-      // A small offset keeps the wheel from stopping exactly on a boundary.
-      var sector = sectorSize || 60;
-      var offset = (Math.random() - 0.5) * sector * 0.7;
+      // A full random turn offset makes the final landing angle uniform,
+      // so the winner cannot be predicted or repeated by resetting the wheel.
+      var offset = Math.random() * 360;
 
       return {
         rotations: rotations,

@@ -431,9 +431,7 @@ input[type="range"]:disabled { opacity: .45; }
 .setting-name { font-size: .85rem; font-weight: 600; }
 .setting-hint { font-size: .7rem; color: var(--muted); margin-top: 2px; }
 .setting-value { font-size: .85rem; color: var(--accent-2); font-weight: 700; font-variant-numeric: tabular-nums; }
-.fixed-strength-row { margin-top: 14px; gap: 12px; }
-.fixed-strength-control { margin-top: 10px; }
-.fixed-strength-control[hidden] { display: none; }
+.tap-to-spin-row { margin-top: 14px; gap: 12px; }
 
 /* ========================= HISTORY ========================= */
 .history-panel { margin-top: 20px; }
