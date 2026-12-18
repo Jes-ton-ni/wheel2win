@@ -27,9 +27,9 @@
           <span class="toggle-track"><span class="toggle-thumb"></span></span>
           <span class="toggle-label" id="soundLabel">Sound On</span>
         </label>
-        <button class="icon-btn controls-toggle" id="entriesToggleBtn" type="button" title="Hide wheel entries" aria-label="Hide wheel entries" aria-expanded="true" aria-controls="entriesPanel">
+        <button class="icon-btn controls-toggle" id="entriesToggleBtn" type="button" title="Show wheel entries" aria-label="Show wheel entries" aria-expanded="false" aria-controls="entriesPanel">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <span id="entriesToggleLabel">Hide Entries</span>
+          <span id="entriesToggleLabel">Show Entries</span>
         </button>
         <button class="icon-btn controls-toggle" id="controlsToggleBtn" type="button" title="Show manual position and settings" aria-label="Show manual position and settings" aria-expanded="false" aria-controls="sideColumn">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -43,7 +43,7 @@
 
     <!-- ================= MAIN LAYOUT ================= -->
     <main class="layout">
-      <div class="wheel-row" id="wheelRow">
+      <div class="wheel-row entries-hidden" id="wheelRow">
       <!-- WHEEL + SPIN CONTROL -->
       <section class="panel wheel-panel" aria-label="Wheel">
         <div class="panel-heading">
@@ -90,7 +90,7 @@
       </section>
 
       <!-- ENTRY MANAGEMENT — beside the wheel -->
-      <section class="panel entries-panel" id="entriesPanel" aria-label="Entry management">
+      <section class="panel entries-panel" id="entriesPanel" aria-label="Entry management" hidden>
         <div class="panel-heading">
           <h2>Wheel Entries</h2>
           <span class="mini-tag" id="entryCountMini">6 items</span>

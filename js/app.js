@@ -381,16 +381,26 @@
       this.entries = this._loadEntries();
       this.history = Storage.get("history", []);
       if (!Array.isArray(this.history)) this.history = [];
-      this.settings = Storage.get("settings", { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true, tapToSpin: false });
+      this.settings = Storage.get("settings", { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: false, tapToSpin: true });
       if (!this.settings || typeof this.settings !== "object") {
-        this.settings = { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: true, tapToSpin: false };
+        this.settings = { sound: true, chargeSeconds: 3, controlsVisible: false, entriesVisible: false, tapToSpin: true };
       }
       if (typeof this.settings.sound !== "boolean") this.settings.sound = true;
       if (typeof this.settings.chargeSeconds !== "number") this.settings.chargeSeconds = 3;
       if (typeof this.settings.controlsVisible !== "boolean") this.settings.controlsVisible = false;
-      if (typeof this.settings.entriesVisible !== "boolean") this.settings.entriesVisible = true;
+      if (typeof this.settings.entriesVisible !== "boolean") this.settings.entriesVisible = false;
+      // Apply the new hidden-entries default once without overriding later user choices.
+      if (!this.settings.entriesHiddenDefaultApplied) {
+        this.settings.entriesVisible = false;
+        this.settings.entriesHiddenDefaultApplied = true;
+      }
       if (typeof this.settings.tapToSpin !== "boolean") {
-        this.settings.tapToSpin = !!this.settings.fixedStrength;
+        this.settings.tapToSpin = true;
+      }
+      // Apply the new tap-to-spin default once without overriding later user choices.
+      if (!this.settings.tapToSpinDefaultApplied) {
+        this.settings.tapToSpin = true;
+        this.settings.tapToSpinDefaultApplied = true;
       }
       delete this.settings.fixedStrength;
       delete this.settings.fixedStrengthValue;
