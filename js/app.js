@@ -679,10 +679,10 @@
         .map(function (line) { return line.trim(); })
         .filter(function (line) { return line.length > 0; });
 
-      if (lines.length > 30) {
-        lines = lines.slice(0, 30);
+      if (lines.length > 100) {
+        lines = lines.slice(0, 100);
         this.el.entriesInput.value = lines.join("\n");
-        this.toast("Maximum of 30 entries");
+        this.toast("Maximum of 100 entries");
       }
 
       // Keep colors stable for entries whose names are unchanged.
