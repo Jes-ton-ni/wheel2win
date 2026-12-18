@@ -388,7 +388,7 @@
       var ids = [
         "wheelStage", "wheelCanvas", "dragHint", "entryCountBadge", "entryCountMini",
         "strengthCard", "strengthPercent", "powerMeterFill", "spinTip",
-        "holdBtn", "rotationSlider", "angleValue",
+        "holdBtn", "holdBtnText", "rotationSlider", "angleValue",
         "nudgeDown15", "nudgeDown1", "nudgeUp1", "nudgeUp15", "resetPositionBtn",
         "entriesInput", "colorRow",
         "shuffleEntriesBtn", "randomizeColorsBtn", "resetEntriesBtn", "clearEntriesBtn",
@@ -838,12 +838,15 @@
       this.el.fixedStrengthSlider.value = this.settings.fixedStrengthValue;
       this.el.fixedStrengthValue.textContent = this.settings.fixedStrengthValue + "%";
       this.el.fixedStrengthControl.hidden = !this.settings.fixedStrength;
-      this.syncSpinTip();
+      this.syncFixedStrengthUI();
     }
 
-    syncSpinTip() {
-      if (this.settings.fixedStrength) {
-        this.el.spinTip.textContent = "Fixed spin strength: every spin uses " + this.settings.fixedStrengthValue + "% power";
+    syncFixedStrengthUI() {
+      var fixed = this.settings.fixedStrength;
+      this.el.strengthCard.hidden = fixed;
+      this.el.holdBtnText.textContent = fixed ? "TAP TO SPIN" : "HOLD TO SPIN";
+      if (fixed) {
+        this.el.spinTip.textContent = "Tap to spin • Fixed at " + this.settings.fixedStrengthValue + "% power";
       } else {
         this.el.spinTip.innerHTML = "Quick tap = gentle spin &nbsp;•&nbsp; Longer hold = stronger spin";
       }
@@ -1337,7 +1340,7 @@
       el.fixedStrengthToggle.addEventListener("change", function () {
         self.settings.fixedStrength = el.fixedStrengthToggle.checked;
         el.fixedStrengthControl.hidden = !self.settings.fixedStrength;
-        self.syncSpinTip();
+        self.syncFixedStrengthUI();
         self.saveSettings();
         if (self.state === State.CHARGING && self.settings.fixedStrength) {
           self.charge.strength = self.settings.fixedStrengthValue;
@@ -1350,7 +1353,7 @@
         var value = Math.max(1, Math.min(100, Math.round(parseFloat(el.fixedStrengthSlider.value) || 100)));
         self.settings.fixedStrengthValue = value;
         el.fixedStrengthValue.textContent = value + "%";
-        self.syncSpinTip();
+        if (self.settings.fixedStrength) self.syncFixedStrengthUI();
         self.saveSettings();
         if (self.state === State.CHARGING && self.settings.fixedStrength) {
           self.charge.strength = value;

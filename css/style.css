@@ -280,6 +280,7 @@ button:disabled { cursor: not-allowed; }
   padding: 12px 8px 10px;
   transition: border-color .25s, box-shadow .25s;
 }
+.strength-card[hidden] { display: none; }
 .strength-card.maxed {
   border-color: rgba(251, 113, 133, .8);
   box-shadow: 0 0 30px rgba(251, 113, 133, .35);
