@@ -65,7 +65,7 @@ The winner is the section under the **pointer at the top** of the wheel when it 
 When the winner pop-up appears, you can:
 - **Spin Again** – go another round right away.
 - **Remove winner from wheel** – take the winner off the wheel (great for picking multiple people one after another, without repeats). The result still stays in your history.
-- **Close** – dismiss the pop-up and keep the wheel as it is.
+- Use the corner **×**, backdrop, or **Escape** to dismiss the pop-up and keep the wheel as it is.
 
 ---
 
@@ -88,7 +88,7 @@ Every spin is saved in the **History** list, newest first. Each entry shows:
 - Who or what won
 - When it happened
 
-You can clear the history any time with the **Clear** button.
+You can export the history as a CSV file with the **Export** button, or clear it any time with the **Clear history** button.
 
 ---
 

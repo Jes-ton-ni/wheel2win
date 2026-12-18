@@ -428,7 +428,7 @@
     _collectElements() {
       var ids = [
         "wheelStage", "wheelCanvas", "dragHint", "entryCountBadge", "entryCountMini",
-        "strengthCard", "strengthPercent", "powerMeterFill", "spinTip",
+        "strengthCard", "strengthPercent", "powerMeterFill",
         "holdBtn", "holdBtnText", "rotationSlider", "angleValue",
         "nudgeDown15", "nudgeDown1", "nudgeUp1", "nudgeUp15", "resetPositionBtn",
         "entriesInput", "colorRow",
@@ -438,9 +438,9 @@
         "resetWheelBtn", "fullscreenBtn", "fullscreenBtn2",
         "controlsToggleBtn", "controlsToggleLabel", "sideColumn",
         "entriesToggleBtn", "entriesToggleLabel", "entriesPanel", "wheelRow",
-        "historyList", "historyCount", "clearHistoryBtn",
+        "historyList", "historyCount", "clearHistoryBtn", "exportHistoryBtn",
         "winnerModal", "modalBackdrop", "modalCloseX", "winnerName",
-        "closeModalBtn", "spinAgainBtn", "removeWinnerBtn", "confettiCanvas", "toast"
+        "spinAgainBtn", "removeWinnerBtn", "confettiCanvas", "toast"
       ];
       var el = {};
       ids.forEach(function (id) { el[id] = document.getElementById(id); });
@@ -861,6 +861,42 @@
       this.toast("History cleared");
     }
 
+    exportHistory() {
+      if (!this.history.length) {
+        this.toast("No history to export");
+        return;
+      }
+
+      var rows = [["Winner", "Time"]];
+      this.history.forEach(function (record) {
+        var date = new Date(record.time);
+        rows.push([
+          record.winner,
+          isNaN(date.getTime()) ? "" : date.toLocaleString()
+        ]);
+      });
+
+      var csv = rows.map(function (row) {
+        return row.map(function (cell) {
+          var text = String(cell == null ? "" : cell);
+          return '"' + text.replace(/"/g, '""') + '"';
+        }).join(",");
+      }).join("\r\n");
+
+      var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      var now = new Date();
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      link.href = url;
+      link.download = "spin-history-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      this.toast("History exported");
+    }
+
     /* ================= SETTINGS / SOUND / FULLSCREEN ================= */
     syncSettingsUI() {
       this.el.soundToggle.checked = this.settings.sound;
@@ -875,11 +911,6 @@
       var tap = this.settings.tapToSpin;
       this.el.strengthCard.hidden = tap;
       this.el.holdBtnText.textContent = tap ? "TAP TO SPIN" : "HOLD TO SPIN";
-      if (tap) {
-        this.el.spinTip.textContent = "Tap to spin • Random strength every time";
-      } else {
-        this.el.spinTip.innerHTML = "Quick tap = gentle spin &nbsp;•&nbsp; Longer hold = stronger spin";
-      }
     }
 
     applyControlsVisibility(visible) {
@@ -1344,6 +1375,7 @@
       el.resetEntriesBtn.addEventListener("click", function () { self.resetEntries(); });
       el.clearEntriesBtn.addEventListener("click", function () { self.clearEntries(); });
       el.clearHistoryBtn.addEventListener("click", function () { self.clearHistory(); });
+      el.exportHistoryBtn.addEventListener("click", function () { self.exportHistory(); });
       el.resetWheelBtn.addEventListener("click", function () { self.resetWheel(); });
       el.entriesToggleBtn.addEventListener("click", function () {
         self.applyEntriesVisibility(!self.settings.entriesVisible);
@@ -1381,7 +1413,6 @@
       });
 
       el.removeWinnerBtn.addEventListener("click", function () { self.removeWinner(); });
-      el.closeModalBtn.addEventListener("click", function () { self.closeModal(); });
       el.modalCloseX.addEventListener("click", function () { self.closeModal(); });
       el.modalBackdrop.addEventListener("click", function () { self.closeModal(); });
       el.spinAgainBtn.addEventListener("click", function () {
