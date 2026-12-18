@@ -440,7 +440,7 @@ input[type="range"]:disabled { opacity: .45; }
 .text-btn:hover { color: var(--danger); }
 .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
 .history-row {
-  display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 12px;
+  display: grid; grid-template-columns: 10px 1fr; align-items: center; gap: 12px;
   padding: 10px 12px; border-radius: 12px;
   background: rgba(255,255,255,.03); border: 1px solid var(--panel-border);
   animation: slideIn .3s ease both;
@@ -450,8 +450,6 @@ input[type="range"]:disabled { opacity: .45; }
 .history-main { min-width: 0; }
 .history-winner { font-weight: 700; font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-meta { font-size: .7rem; color: var(--muted); margin-top: 3px; }
-.history-stats { text-align: right; font-size: .72rem; color: var(--muted); white-space: nowrap; }
-.history-stats b { color: var(--accent-2); }
 .empty-state { color: var(--muted); font-size: .84rem; text-align: center; padding: 22px; }
 
 .app-footer { text-align: center; color: #5d6684; font-size: .72rem; margin-top: 26px; }

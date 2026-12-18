@@ -87,8 +87,6 @@ Moving the wheel by hand never spins it. It only changes where it's pointing.
 Every spin is saved in the **History** list, newest first. Each entry shows:
 - Who or what won
 - When it happened
-- How strong the spin was
-- How many full rotations it made
 
 You can clear the history any time with the **Clear** button.
 

@@ -848,13 +848,8 @@
         main.appendChild(winner);
         main.appendChild(meta);
 
-        var stats = document.createElement("div");
-        stats.className = "history-stats";
-        stats.innerHTML = "<b>" + record.strength + "%</b> power<br>" + record.rotations + " rotations";
-
         row.appendChild(dot);
         row.appendChild(main);
-        row.appendChild(stats);
         list.appendChild(row);
       });
     }
